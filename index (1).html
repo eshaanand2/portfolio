@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esha · Nanostar Constellation</title>
+<meta name="claude:search" content="Personal portfolio for Esha, a high school researcher and maker in San Diego. An interactive mind map shaped like a gold nanostar constellation links projects in biomechanics, nanomaterials, machine learning, CAD and CS education. Includes a recruiter list mode and an About page. Playful, hand-drawn look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<script>document.documentElement.dataset.v="1"</script>
+<style>
+/* ===== PALETTE: the five brand colors as variables (+ gold for the nanostar) ===== */
+:root{--c-cream:#FAF5E2;--c-navy:#021C5A;--c-blue:#1A659E;--c-sky:#7CC6FE;--c-ink:#000500;--gold:#EFBF04;
+--bg:var(--c-navy);--fg:var(--c-cream);--a1:var(--c-sky);--a2:var(--c-blue);--on-a1:var(--c-ink);
+--card:color-mix(in srgb,var(--c-blue) 30%,var(--c-navy));
+--disp:'Caveat Brush','Comic Sans MS','Segoe Print',cursive;--body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:var(--c-cream);--fg:var(--c-navy);--a1:var(--c-blue);--a2:var(--c-sky);--card:color-mix(in srgb,var(--c-sky) 30%,var(--c-cream))}}
+:root[data-theme="light"]{--bg:var(--c-cream);--fg:var(--c-navy);--a1:var(--c-blue);--a2:var(--c-sky);--card:color-mix(in srgb,var(--c-sky) 30%,var(--c-cream))}
+:root[data-theme="dark"]{--bg:var(--c-navy);--fg:var(--c-cream);--a1:var(--c-sky);--a2:var(--c-blue);--card:color-mix(in srgb,var(--c-blue) 30%,var(--c-navy))}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.6 var(--body);min-height:100vh;overflow-x:hidden}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.1;margin:0 0 .4em}
+a{color:var(--a1)}:focus-visible{outline:3px dashed var(--gold);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;left:-9999px}
+header{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between;padding:.8rem 1.2rem}
+.brand{font:400 1.9rem var(--disp);color:var(--fg);text-decoration:none}.brand b{color:var(--gold)}
+nav,.tools{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+nav a,button.pill{font:700 .95rem var(--body);color:var(--fg);background:none;border:2px solid var(--a1);border-radius:999px 30px 999px 40px/30px 999px 30px 999px;padding:.3rem .9rem;text-decoration:none;cursor:pointer}
+nav a[aria-current],button.pill[aria-pressed="true"]{background:var(--a1);color:var(--on-a1)}
+#clock{font:700 .85rem var(--body);color:var(--a1)}#count{font:400 1.2rem var(--disp);color:var(--gold)}
+main{padding:0 1.2rem 1rem;max-width:1100px;margin:0 auto}
+.view[hidden],[hidden]{display:none!important}
+.hint{text-align:center;opacity:.85;margin:0 0 .5rem}
+/* map */
+#map-wrap{position:relative}#svg{width:100%;height:auto;max-height:76vh;display:block;touch-action:manipulation}
+.node{cursor:pointer}.node .blob{fill:var(--card);stroke:var(--a1);stroke-width:3}
+.node text{fill:var(--fg);font:400 19px var(--disp);text-anchor:middle;pointer-events:none}
+.halo{fill:var(--gold);opacity:.18}.node:not(.seen) .halo{animation:glow 2.2s ease-in-out infinite}
+.node.seen .blob{stroke:var(--gold)}
+@keyframes glow{50%{opacity:.5;transform:scale(1.12)}}
+.halo,.node .blob,.wob{transform-box:fill-box;transform-origin:center}
+.node:hover .wob,.node:focus-visible .wob{animation:wob .5s ease-in-out infinite}
+@keyframes wob{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+.sub{opacity:0;transition:opacity .25s;pointer-events:none}.node:hover .sub,.node:focus-visible .sub{opacity:1}
+.sub circle{fill:var(--gold)}.sub text{font:700 11px var(--body);fill:var(--fg);}
+.link{fill:none;stroke:var(--a1);stroke-width:2.5;stroke-linecap:round}
+.xl path.d{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-dasharray:1 8;stroke-linecap:round}
+.xl path.hit{fill:none;stroke:transparent;stroke-width:22}.xl text{opacity:0;font:700 12px var(--body);fill:var(--fg);text-anchor:middle;transition:opacity .2s}
+.xl:hover text,.xl:focus-visible text{opacity:1}.xl{cursor:help}
+#star{animation:spin 40s linear infinite}#star,#pulse{transform-box:fill-box;transform-origin:center}
+#pulse{animation:pulse 3s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.08)}}
+#mlist{display:none}
+/* recruiter */
+#rec ol{list-style:none;padding:0;display:grid;gap:.8rem}
+#rec li{background:var(--card);border:2px solid var(--a1);border-radius:18px 8px 20px 10px;padding:.8rem 1rem}
+#rec h3{font-size:1.5rem}#rec button{all:unset;color:var(--a1);text-decoration:underline;cursor:pointer;font-weight:700}
+/* panel */
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);color:var(--fg);border-left:3px dashed var(--a1);overflow:auto;padding:calc(1.2rem + env(safe-area-inset-top,0px)) 1.4rem calc(1.5rem + env(safe-area-inset-bottom,0px));z-index:20;animation:slide .35s ease-out}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+#panel h2{font-size:2.4rem;color:var(--gold)}#panel h3{font-size:1.5rem;color:var(--a1);margin-top:1.2rem}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;background:var(--card);border-radius:14px;padding:.7rem 1rem;margin:.8rem 0}
+.meta dt{font-weight:700;color:var(--a1)}.meta dd{margin:0}
+.ph{border:3px dashed var(--a1);border-radius:16px 6px 18px 8px;min-height:120px;display:grid;place-items:center;text-align:center;padding:.6rem;background:var(--card);font-weight:700}
+figure{margin:.7rem 0}figcaption{font-size:.9rem;opacity:.85;margin-top:.2rem}
+.pn{display:flex;justify-content:space-between;gap:.6rem;margin-top:1.5rem}
+.todo{background:var(--gold);color:var(--c-ink);border-radius:4px;padding:0 .3em;font-weight:700}
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:1.5rem;align-items:start}
+.about .ph{aspect-ratio:1;border-radius:60% 40% 55% 45%/50% 60% 40% 50%}
+.about h1{font-size:3rem;color:var(--gold)}.about ul{padding-left:1.2rem}
+.card{background:var(--card);border-radius:16px 6px 18px 8px;padding:.8rem 1.1rem;margin:1rem 0}
+footer{text-align:center;padding:1.5rem 1rem;font:400 1.3rem var(--disp);color:var(--a1)}
+#follow{position:fixed;left:0;top:0;pointer-events:none;color:var(--gold);font-size:20px;z-index:30;opacity:0}
+@media (max-width:720px){#svg,.hint.d{display:none}#mlist{display:block}
+.about{grid-template-columns:1fr}.about .ph{max-width:200px}
+#mlist ol{list-style:none;margin:0;padding:0 0 0 1.4rem;border-left:3px dashed var(--a1)}
+#mlist li{margin:0 0 1rem;position:relative}#mlist li:before{content:"✦";position:absolute;left:-2rem;top:.7rem;color:var(--gold);background:var(--bg)}
+#mlist button{width:100%;text-align:left;font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--a1);border-radius:18px 8px 20px 10px;padding:.7rem 1rem;cursor:pointer}
+#mlist h3{font-size:1.5rem;margin:0}.chips span{display:inline-block;font-size:.8rem;border:1px solid var(--a1);border-radius:99px;padding:0 .5rem;margin:.2rem .2rem 0 0}
+.xnote{font-size:.85rem;opacity:.85}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="sr" href="#main">Skip to content</a>
+<header>
+ <a class="brand" href="#map">Esha<b>✦</b></a>
+ <nav aria-label="Main"><a href="#map" id="nmap">Map</a><a href="#about" id="nabout">About</a></nav>
+ <div class="tools"><span id="count" aria-live="polite">0/5 explored</span>
+  <button class="pill" id="rbtn" aria-pressed="false">Recruiter mode</button>
+  <button class="pill" id="tbtn" aria-label="Toggle light or dark mode">☀/☾</button>
+  <span id="clock" title="Current time in San Diego">San Diego …</span></div>
+</header>
+<main id="main">
+ <section class="view" id="v-map" aria-label="Project mind map">
+  <p class="hint d">Click, tap or Tab to a star. Hover the dotted lines to see how projects connect.</p>
+  <div id="map-wrap">
+   <svg id="svg" viewBox="0 0 800 600" role="group" aria-label="Mind map of five projects around a gold nanostar"></svg>
+  </div>
+  <div id="mlist"><svg width="70" height="70" viewBox="-60 -60 120 120" role="img" aria-label="Gold nanostar"></svg><ol></ol></div>
+ </section>
+ <section class="view" id="rec" hidden aria-label="Recruiter view"><h1>Projects at a glance</h1><ol></ol></section>
+ <section class="view" id="v-about" hidden aria-label="About Esha"></section>
+</main>
+<aside id="panel" role="region" aria-label="Project details" tabindex="-1" hidden></aside>
+<footer>Handmade in San Diego, with a pinch of silver nitrate ✦</footer>
+<div id="follow" aria-hidden="true">✦</div>
+
+<script>
+/* ===== CONTENT: edit everything marked [REPLACE] ===== */
+const P=[
+{id:'adavu',l:['Adavu','Analyzer'],ang:-150,subs:['Question','Method','Result','Learned'],
+ s:'A computer vision tool that checks joint alignment and injury risk in Bharatanatyam.',
+ role:'Solo builder',time:'[REPLACE: dates]',tools:'Python, MediaPipe pose estimation, OpenCV',status:'Prototype',
+ q:'Can a regular video of a dancer show whether their joints are lined up safely, like in araimandi (the deep half-sit)?',
+ did:'I used MediaPipe pose estimation to track joints in dance videos, then calculate angles at the hips, knees and ankles to flag alignment that could be risky.',
+ found:'[REPLACE: what you’ve tested so far, kept honest since this is a prototype.]',
+ next:'Test on more dancers and compare against what teachers see by eye.',
+ imgs:['Pose overlay on an araimandi frame','Joint-angle plot over time']},
+{id:'auns',l:['AuNS','Analysis'],ang:80,subs:['Question','Method','Result','Learned'],
+ s:'Python analysis of UV-Vis spectra from gold nanostars made with different silver nitrate amounts.',
+ role:'Independent experiment, BiOne Lab (UCSD)',time:'[REPLACE: dates]',tools:'Python, UV-Vis spectroscopy, SciPy',status:'In progress',
+ q:'How does the amount of silver nitrate (10.5, 11 and 11.5 mM) change the shape and color of gold nanostars?',
+ did:'I synthesized gold nanostars at three silver nitrate concentrations in a university lab, then wrote Python to pull peak positions from the spectra, run Welch t-tests, and compare shoulder ratios.',
+ found:'[REPLACE: peak table summary and what the stats showed.]',
+ next:'[REPLACE: e.g. more replicates, or imaging the particles.]',
+ imgs:['UV-Vis spectra for the three concentrations','Peak table / results chart']},
+{id:'ml',l:['ML','Project'],ang:-60,subs:['Question','Method','Result','Learned'],
+ s:'Spotting fatigued jump landings in athletes the model has never seen, and which joints matter most.',
+ role:'Independent research (with a mentor)',time:'[REPLACE: dates]',tools:'Python, machine learning, interpretability tools',status:'In progress',
+ q:'Can we detect fatigue from jump-landing kinematics in new athletes, not just ones the model trained on?',
+ did:'I’m building interpretable ML models that separate fatigued from non-fatigued landings, testing them on athletes held out of training, and looking at which joints drive the predictions.',
+ found:'What I’m testing: whether the model still works on unseen athletes. [REPLACE with results when ready.]',
+ next:'[REPLACE]',imgs:['Model performance on unseen athletes','Joint importance chart']},
+{id:'cad',l:['CAD'],ang:140,subs:['Question','Method','Result','Learned'],
+ s:'Mechanical design for our FRC robot, from sketch to machined part.',
+ role:'Manufacturing lead',time:'[REPLACE: seasons]',tools:'[REPLACE: CAD software, mills, lathes, 3D printers]',status:'[REPLACE: Completed / In progress]',
+ q:'How do we design parts that are strong, light and actually possible to build in our shop?',
+ did:'[REPLACE: a part or mechanism you designed and how you manufactured it.]',
+ found:'[REPLACE: what worked, what broke.]',next:'[REPLACE]',imgs:['CAD render of a robot mechanism','Finished part on the robot']},
+{id:'flowers',l:['Flowers for','the Future'],ang:10,subs:['Question','Method','Result','Learned'],
+ s:'Computer science curriculum for an underground school for girls in Afghanistan.',
+ role:'CS course lead',time:'[REPLACE: dates]',tools:'Python, web dev, Java',status:'In progress',
+ q:'How do you teach programming well when students have limited access and a lot at stake?',
+ did:'I’m writing two courses: CS101 (Python and web dev) and CS102 (Java).',
+ found:'[REPLACE: what students did, what you changed.]',next:'[REPLACE]',imgs:['Lesson sample','Course outline']}
+];
+const X=[[0,2,'Joint kinematics and injury risk'],[1,3,'Making physical things']];
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',seen=new Set(),CX=400,CY=300;
+P.forEach(p=>{const a=p.ang*Math.PI/180;p.x=CX+290*Math.cos(a);p.y=CY+210*Math.sin(a);p.a=a});
+/* nanostar: spiky gold shape */
+let sp='';for(let i=0;i<28;i++){const r=i%2?20:i%4==0?56:46,a=i*Math.PI/14;sp+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}
+const star=`<path d="${sp}Z" fill="#EFBF04" stroke="#000500" stroke-width="2.5" stroke-linejoin="round"/><circle r="14" fill="#EFBF04" stroke="#000500" stroke-width="2"/>`;
+const q=(x1,y1,x2,y2,k)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);return`M${x1} ${y1}Q${mx-dy/L*k} ${my+dx/L*k} ${x2} ${y2}`};
+let h=`<defs><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs><g filter="url(#rough)">`;
+P.forEach((p,i)=>h+=`<path class="link" d="${q(CX,CY,p.x,p.y,28*(i%2?1:-1))}"/>`);
+h+='</g><g filter="url(#rough)">';
+X.forEach(([a,b,t])=>{const A=P[a],B=P[b],ox=(A.x+B.x)/2-CX,oy=(A.y+B.y)/2-CY,L=Math.hypot(ox,oy),d=`M${A.x} ${A.y}Q${(A.x+B.x)/2+ox/L*90} ${(A.y+B.y)/2+oy/L*90} ${B.x} ${B.y}`,tx=(A.x+B.x)/2+ox/L*45,ty=(A.y+B.y)/2+oy/L*45;
+ h+=`<g class="xl" tabindex="0" role="img" aria-label="Connection: ${A.l.join(' ')} and ${B.l.join(' ')} — ${t}"><path class="hit" d="${d}"/><path class="d" d="${d}"/><text x="${tx}" y="${ty+4}">${t}</text></g>`});
+h+=`</g><g transform="translate(${CX} ${CY})" aria-hidden="true"><g id="pulse"><g id="star">${star}</g></g></g>`;
+P.forEach((p,i)=>{h+=`<g class="node" tabindex="0" role="button" data-i="${i}" aria-label="${p.l.join(' ')}: open project"><g transform="translate(${p.x} ${p.y})"><circle class="halo" r="64"/><g class="wob"><path class="blob" filter="url(#rough)" d="M-50 -8Q-48 -44 -4 -46Q46 -48 50 -4Q52 42 2 46Q-48 48 -50 -8Z"/><text y="${p.l.length>1?-2:6}">${p.l[0]}</text>${p.l[1]?`<text y="19">${p.l[1]}</text>`:''}</g><g class="sub">`+
+ p.subs.map((s,j)=>{const a=p.a+(j-1.5)*.55,sx=84*Math.cos(a),sy=70*Math.sin(a);return`<circle cx="${sx}" cy="${sy}" r="5"/><text x="${sx+(Math.cos(a)>=0?9:-9)}" y="${sy+4}" style="text-anchor:${Math.cos(a)>=0?'start':'end'}">${s}</text>`}).join('')+`</g></g></g>`});
+$('#svg').innerHTML=h;$('#mlist svg').innerHTML=star;
+/* mobile list (same nodes) */
+$('#mlist ol').innerHTML=P.map((p,i)=>{const x=X.filter(c=>c[0]==i||c[1]==i).map(c=>{const o=P[c[0]==i?c[1]:c[0]];return`<div class="xnote">↔ ${o.l.join(' ')}: ${c[2]}</div>`}).join('');
+ return`<li><button data-i="${i}"><h3>${p.l.join(' ')}</h3>${p.s}<div class="chips">${p.subs.map(s=>`<span>${s}</span>`).join('')}</div>${x}</button></li>`}).join('');
+$('#rec ol').innerHTML=P.map((p,i)=>`<li><h3>${p.l.join(' ')}</h3><p>${p.s}</p><button data-i="${i}">Details →</button> · <a href="#">GitHub <span class="todo">[add link]</span></a></li>`).join('');
+/* about */
+$('#v-about').innerHTML=`<div class="about"><div><div class="ph" role="img" aria-label="Placeholder for a photo of Esha">[REPLACE: photo of Esha]</div></div><div><h1>Hi, I’m Esha</h1>
+<p>I’m a high schooler in San Diego who likes figuring out how things work, whether that’s a dancer’s knee, a gold nanoparticle or a robot gearbox.</p>
+<p>I do research on gold nanostar synthesis in a UCSD bioengineering lab. I’m the manufacturing lead on my FRC robotics team (before that I was technical spokesperson and safety captain). I lead Artists in Motion, a community dance outreach club, and I’m the computer science course lead for Flowers for the Future, an underground school for girls in Afghanistan. I also dance Bharatanatyam, a style of Indian classical dance, semi-professionally.</p>
+<div class="card"><h2>How it all connects</h2><p>Dance taught me to notice small changes in the body, which is why I wanted to measure joints with code. Robotics taught me that ideas only count once someone can build them. Lab work taught me to be patient and honest with messy data. They keep feeding each other.</p></div>
+<h2>Currently into</h2><ul><li>Engineering physics</li><li>Biomechanics</li><li>Nanomaterials</li><li>Machine learning</li><li><span class="todo">[REPLACE: books, music, anything else]</span></li></ul>
+<h2>Fun facts</h2><ul><li><span class="todo">[REPLACE: fun fact 1]</span></li><li><span class="todo">[REPLACE: fun fact 2]</span></li></ul>
+<h2>Say hi</h2><p><a href="mailto:eshaanand35@gmail.com">eshaanand35@gmail.com</a> · <a href="https://github.com/eshaanand2" rel="noopener">GitHub</a> · San Diego, CA</p></div></div>`;
+/* panel */
+function panel(i){const p=P[i],n=P[(i+1)%P.length];
+ $('#panel').innerHTML=`<h2 id="ph">${p.l.join(' ')}</h2><p>${p.s}</p><dl class="meta"><dt>Role</dt><dd>${p.role}</dd><dt>Timeline</dt><dd>${p.time}</dd><dt>Tools</dt><dd>${p.tools}</dd><dt>Status</dt><dd>${p.status}</dd></dl>
+ <h3>The question</h3><p>${p.q}</p><h3>What I did</h3><p>${p.did}</p>${p.imgs.map(c=>`<figure><div class="ph" role="img" aria-label="Placeholder image: ${c}">[REPLACE: image]</div><figcaption>${c}</figcaption></figure>`).join('')}
+ <h3>What I found / what I’m testing</h3><p>${p.found}</p><h3>What I’d do next</h3><p>${p.next}</p>
+ <p><a href="#">GitHub repo</a> <span class="todo">[add link]</span> · <a href="#">Writeup / poster</a> <span class="todo">[add link]</span></p>
+ <div class="pn"><a class="pill" style="all:unset;cursor:pointer;color:var(--a1);font-weight:700" href="#map">← Back to map</a><a style="color:var(--a1);font-weight:700" href="#${n.id}">Next: ${n.l.join(' ')} →</a></div>`}
+/* zoom */
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,svg=$('#svg');let vb=[0,0,800,600],raf;
+function zoom(t){cancelAnimationFrame(raf);if(RM){vb=t;svg.setAttribute('viewBox',t.join(' '));return}const f=vb.slice(),t0=performance.now();
+ (function s(now){const k=Math.min(1,(now-t0)/600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;vb=f.map((v,i)=>v+(t[i]-v)*e);svg.setAttribute('viewBox',vb.join(' '));if(k<1)raf=requestAnimationFrame(s)})(t0)}
+/* routing: hash is the single source of truth */
+let last=null;
+function route(){const h=location.hash.slice(1)||'map',i=P.findIndex(p=>p.id==h),about=h=='about',rec=$('#rbtn').getAttribute('aria-pressed')=='true';
+ $('#v-map').hidden=about||rec;$('#rec').hidden=about||!rec;$('#v-about').hidden=!about;
+ $('#nmap').toggleAttribute('aria-current',!about);$('#nabout').toggleAttribute('aria-current',about);
+ const pn=$('#panel');
+ if(i>=0&&!about){seen.add(i);document.querySelectorAll('.node')[i].classList.add('seen');$('#count').textContent=seen.size+'/5 explored';panel(i);pn.hidden=false;zoom([P[i].x-110,P[i].y-90,300,225]);pn.focus()}
+ else{const was=!pn.hidden;pn.hidden=true;zoom([0,0,800,600]);if(was&&last!=null){const el=document.querySelectorAll('.node')[last]||document.querySelector('#mlist button[data-i="'+last+'"]');el&&el.focus()}}
+ if(i>=0)last=i}
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t)location.hash=P[t.dataset.i].id});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#panel').hidden)location.hash='map';
+ if((e.key=='Enter'||e.key==' ')&&e.target.classList.contains('node')){e.preventDefault();location.hash=P[e.target.dataset.i].id}});
+$('#rbtn').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true');route()};
+$('#tbtn').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).getPropertyValue('--bg').trim()=='#021C5A';r.dataset.theme=d?'light':'dark'};
+/* clock */
+const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'});
+(function c(){$('#clock').textContent='San Diego '+f.format(new Date());setTimeout(c,15000)})();
+/* cursor: a little gold star that trails the pointer */
+if(!RM&&matchMedia('(pointer:fine)').matches){const fo=$('#follow');let x=0,y=0,tx=0,ty=0;
+ addEventListener('mousemove',e=>{tx=e.clientX+12;ty=e.clientY+12;fo.style.opacity=1});
+ (function l(){x+=(tx-x)*.15;y+=(ty-y)*.15;fo.style.transform=`translate(${x}px,${y}px) rotate(${x/4}deg)`;requestAnimationFrame(l)})()}
+route();
+</script>
+</body>
+</html>
