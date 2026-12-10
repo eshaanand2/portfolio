@@ -8,15 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* ===== PALETTE: the five brand colors as variables (+ gold for the nanostar) ===== */
+/* ===== PALETTE: dark is the default; light only applies when the toggle is used ===== */
 :root{--c-cream:#FAF5E2;--c-navy:#021C5A;--c-blue:#1A659E;--c-sky:#7CC6FE;--c-ink:#000500;--gold:#EFBF04;
 --bg:var(--c-navy);--fg:var(--c-cream);--a1:var(--c-sky);--a2:var(--c-blue);--on-a1:var(--c-ink);
 --card:color-mix(in srgb,var(--c-blue) 30%,var(--c-navy));
 --disp:'Caveat Brush','Comic Sans MS','Segoe Print',cursive;--body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
 box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:var(--c-cream);--fg:var(--c-navy);--a1:var(--c-blue);--a2:var(--c-sky);--card:color-mix(in srgb,var(--c-sky) 30%,var(--c-cream))}}
 :root[data-theme="light"]{--bg:var(--c-cream);--fg:var(--c-navy);--a1:var(--c-blue);--a2:var(--c-sky);--card:color-mix(in srgb,var(--c-sky) 30%,var(--c-cream))}
-:root[data-theme="dark"]{--bg:var(--c-navy);--fg:var(--c-cream);--a1:var(--c-sky);--a2:var(--c-blue);--card:color-mix(in srgb,var(--c-blue) 30%,var(--c-navy))}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.6 var(--body);min-height:100vh;overflow-x:hidden}
 h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.1;margin:0 0 .4em}
@@ -62,7 +60,8 @@ main{padding:0 1.2rem 1rem;max-width:1100px;margin:0 auto}
 .meta{display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;background:var(--card);border-radius:14px;padding:.7rem 1rem;margin:.8rem 0}
 .meta dt{font-weight:700;color:var(--a1)}.meta dd{margin:0}
 .ph{border:3px dashed var(--a1);border-radius:16px 6px 18px 8px;min-height:120px;display:grid;place-items:center;text-align:center;padding:.6rem;background:var(--card);font-weight:700}
-figure{margin:.7rem 0}figcaption{font-size:.9rem;opacity:.85;margin-top:.2rem}
+figure{margin:.7rem 0}figure img{width:100%;height:auto;display:block;border-radius:14px 6px 16px 8px;border:3px solid var(--a1)}
+figcaption{font-size:.9rem;opacity:.85;margin-top:.2rem}
 .pn{display:flex;justify-content:space-between;gap:.6rem;margin-top:1.5rem}
 .todo{background:var(--gold);color:var(--c-ink);border-radius:4px;padding:0 .3em;font-weight:700}
 /* about */
@@ -89,7 +88,7 @@ footer{text-align:center;padding:1.5rem 1rem;font:400 1.3rem var(--disp);color:v
  <a class="brand" href="#map">Esha<b>✦</b></a>
  <nav aria-label="Main"><a href="#map" id="nmap">Map</a><a href="#about" id="nabout">About</a></nav>
  <div class="tools"><span id="count" aria-live="polite">0/5 explored</span>
-  <button class="pill" id="rbtn" aria-pressed="false">Recruiter mode</button>
+  <button class="pill" id="rbtn" aria-pressed="false">List mode</button>
   <button class="pill" id="tbtn" aria-label="Toggle light or dark mode">☀/☾</button>
   <span id="clock" title="Current time in San Diego">San Diego …</span></div>
 </header>
@@ -105,20 +104,26 @@ footer{text-align:center;padding:1.5rem 1rem;font:400 1.3rem var(--disp);color:v
  <section class="view" id="v-about" hidden aria-label="About Esha"></section>
 </main>
 <aside id="panel" role="region" aria-label="Project details" tabindex="-1" hidden></aside>
-<footer>Handmade in San Diego, with a pinch of silver nitrate ✦</footer>
+<footer>✦ Made in San Diego ✦</footer>
 <div id="follow" aria-hidden="true">✦</div>
 
 <script>
-/* ===== CONTENT: found, next and imgs are optional. Leave a key out and that section just won't show. ===== */
+/* ===== CONTENT =====
+   found, next, imgs and links are all optional. Leave a key out and that section just won't show.
+   LINKS: links:[{t:'GitHub repo',u:'https://...'}]   (u:'#' shows a gold [add link] reminder)
+   IMAGES: each item in imgs is either
+     - a plain string  -> shows a dashed placeholder box with that caption
+     - an object       -> {src:'images/my-photo.png', alt:'what the image shows', cap:'caption'}  shows the real image */
 const P=[
 {id:'adavu',l:['Adavu','Analyzer'],ang:-150,subs:['Question','Result','Learned'],
  s:'A computer vision tool that checks joint alignment and injury risk in Bharatanatyam.',
- role:'Solo builder',time:'04/2026 - 06/2026',tools:'Python, MediaPipe pose estimation, OpenCV',status:'Prototype',
+ role:'Independent Project',time:'04/2026 - 06/2026',tools:'Python, MediaPipe pose estimation, OpenCV',status:'Prototype',
  q:'Can a regular video of a dancer show whether their joints are lined up safely, like in araimandi (the deep half-sit)?',
  did:'I used MediaPipe pose estimation to track joints in dance videos, then calculate angles at the hips, knees and ankles to flag alignment that could be risky.',
  found:'Application recognizes body parts correctly, but does not calculate knee angle accurately',
  next:'Test on more dancers and compare against what teachers see by eye.',
- imgs:['Pose overlay on an araimandi frame','Joint-angle plot over time']},
+ links:[{t:'GitHub repo',u:'https://github.com/eshaanand2/biomechanical-motion-analysis'}],
+ imgs:['Pose overlay on an araimandi frame']},
 {id:'auns',l:['AuNS','Analysis'],ang:80,subs:['Question','Method','Result','Learned'],
  s:'Python analysis of UV-Vis spectra from gold nanostars made with different silver nitrate amounts.',
  role:'Independent experiment, BiOne Lab (UCSD)',time:'06/2026 - present',tools:'Python, UV-Vis spectroscopy, SciPy',status:'In progress',
@@ -126,6 +131,7 @@ const P=[
  did:'I synthesized gold nanostars at three silver nitrate concentrations in a university lab, then wrote Python to pull peak positions from the spectra, run Welch t-tests, and compare shoulder ratios.',
  found:'[REPLACE: peak table summary and what the stats showed.]',
  next:'Imaging the particles with TEM (Transmission Electron Microscopy)',
+ links:[{t:'GitHub repo',u:'https://github.com/eshaanand2/auns-analysis'},{t:'Writeup / poster',u:'#'}],
  imgs:['UV-Vis spectra for the three concentrations','Peak table / results chart']},
 {id:'ml',l:['ML','Project'],ang:-60,subs:['Question','Method','Result','Learned'],
  s:'Spotting fatigued jump landings in athletes the model has never seen, and which joints matter most.',
@@ -134,25 +140,26 @@ const P=[
  did:'I’m building interpretable ML models that separate fatigued from non-fatigued landings, testing them on athletes held out of training, and looking at which joints drive the predictions.',
  found:'Evaluated fatigue detection across logistic regression, linear SVM, and random forest using 5-fold participant-grouped cross-validation, participant-level bootstrap confidence intervals for balanced accuracy, and global ROC-AUC. Feature interpretation showed a clear split: logistic regression relied more on hip mechanics, while SVM and random forest leaned on knee mechanics.',
  next:'Finish the anatomical feature-group ablation across all three models to test whether the hip-vs-knee split holds under feature removal',
+ links:[{t:'GitHub repo',u:'https://github.com/eshaanand2/landing-fatigue-detection'}],
  imgs:['Model performance on unseen athletes','Joint importance chart']},
 {id:'cad',l:['FRC robotics'],ang:140,subs:['Learned'],
  s:'Mechanical design for our FRC robot, from sketch to machined part.',
  role:'Manufacturing lead',time:'2026-2027 season (3rd year on team)',tools:'CAD, CNC, lathe, laser, 3D printing',status:'Completed past years robots',
  q:'How do we design parts that are strong, light and feasible for build?',
  did:'Assisted in design of shooter on 2026 robot and climber on 2025 robot',
- found:'Using a steel drum shooter with a large MOI gave us high throughput',
  next:'Create our 2027 season robot!',
  imgs:['CAD render of a robot mechanism','Finished part on the robot']},
 {id:'flowers',l:['Flowers for','the Future'],ang:10,subs:['Learned'],
  s:'Computer science curriculum for an underground school for girls in Afghanistan.',
  role:'CS course lead',time:'08/2025 - present',tools:'Python, HTML, CSS, JavaScript, Java',status:'In progress',
  q:'How do you teach programming well to students with limited access to outside resources?',
- did:'I spearheaded the development of two courses: CS101 (Python and Web Development) and CS102 (Java).',
- found:'Replaced asynchronous lessons + office hours schedule with interactive, virtual lessons for small groups of students',
+ did:'Spearheaded the development of two courses: CS101 (Python and Web Development) and CS102 (Java). Replaced asynchronous lessons + office hours schedule with interactive, virtual lessons for small groups of students, which results in 25% more participation from students',
+ links:[{t:'CS101 curriculum',u:'https://docs.google.com/spreadsheets/d/17QEkL0Yz21XRsfLJ6fQq_xb_Xz8Hc9N4BE2PGSqXrTQ/edit?usp=sharing'},{t:'CS102 curriculum',u:'https://docs.google.com/spreadsheets/d/1yqtBw0BMcrW1noe2gHbio5K8omnEcQ5CYU8srmgaNS0/edit?usp=sharing'}],
  imgs:['Lesson sample','Course outline']}
 ];
 const X=[[0,2,'Joint kinematics and injury risk'],[1,3,'Making physical things']];
 const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg',seen=new Set(),CX=400,CY=300;
+const lk=p=>(p.links||[]).map(l=>l.u=='#'?`${l.t} <span class="todo">[add link]</span>`:`<a href="${l.u}" target="_blank" rel="noopener">${l.t} ↗</a>`).join(' · ');
 P.forEach(p=>{const a=p.ang*Math.PI/180;p.x=CX+290*Math.cos(a);p.y=CY+210*Math.sin(a);p.a=a});
 /* nanostar: spiky gold shape */
 let sp='';for(let i=0;i<28;i++){const r=i%2?20:i%4==0?56:46,a=i*Math.PI/14;sp+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}
@@ -170,21 +177,22 @@ $('#svg').innerHTML=h;$('#mlist svg').innerHTML=star;
 /* mobile list (same nodes) */
 $('#mlist ol').innerHTML=P.map((p,i)=>{const x=X.filter(c=>c[0]==i||c[1]==i).map(c=>{const o=P[c[0]==i?c[1]:c[0]];return`<div class="xnote">↔ ${o.l.join(' ')}: ${c[2]}</div>`}).join('');
  return`<li><button data-i="${i}"><h3>${p.l.join(' ')}</h3>${p.s}<div class="chips">${p.subs.map(s=>`<span>${s}</span>`).join('')}</div>${x}</button></li>`}).join('');
-$('#rec ol').innerHTML=P.map((p,i)=>`<li><h3>${p.l.join(' ')}</h3><p>${p.s}</p><button data-i="${i}">Details →</button> · <a href="#">GitHub <span class="todo">[add link]</span></a></li>`).join('');
+$('#rec ol').innerHTML=P.map((p,i)=>`<li><h3>${p.l.join(' ')}</h3><p>${p.s}</p><button data-i="${i}">Details →</button>${lk(p)?' · '+lk(p):''}</li>`).join('');
 /* about */
-$('#v-about').innerHTML=`<div class="about"><div><div class="photo"><img src="images/Esha photo.jpg" alt="Photo of Esha"></div></div><div><h1>Hi, I’m Esha</h1>
-<p>I’m a high schooler in San Diego who likes figuring out how things work, whether that’s a dancer’s knee, a gold nanoparticle or a robot gearbox.</p>
-<p>I do research on gold nanostar synthesis in a UCSD bioengineering lab. I’m the manufacturing lead on my FRC robotics team (before that I was technical spokesperson and safety captain). I lead Artists in Motion, a community dance outreach club, and I’m the computer science course lead for Flowers for the Future, an underground school for girls in Afghanistan. I also dance Bharatanatyam, a style of Indian classical dance, semi-professionally.</p>
+$('#v-about').innerHTML=`<div class="about"><div><div class="photo"><img src="images/esha-photo.JPG" alt="Photo of Esha"></div></div><div><h1>Hi, I’m Esha</h1>
+<p>I’m a high schooler in San Diego who likes figuring out how movement works, whether that’s a dancer’s knee or a cycloidal gearbox.</p>
+<p>I do research on gold nanostar synthesis in a UCSD bioengineering lab, and I’m the manufacturing lead on my FRC robotics team (before that I was technical spokesperson and safety captain). I lead Artists in Motion, a community dance outreach club, and I’m the computer science course lead for Flowers for the Future, an underground school for girls in Afghanistan. I also dance Bharatanatyam, a style of Indian classical dance, semi-professionally.</p>
 <div class="card"><h2>How it all connects</h2><p>Dance taught me to notice small changes in the body, which is why I wanted to measure joints with code. Robotics taught me that ideas only count once someone can build them. Lab work taught me to be patient and honest with messy data. They keep feeding each other.</p></div>
-<h2>Currently into</h2><ul><li>Engineering physics</li><li>Biomechanics</li><li>Nanomaterials</li><li>Machine learning</li><li>Currently reading: Nocturnes by Kazuo Ishiguro</li></ul>
+<h2>Currently into</h2><ul><li>Computational physics</li><li>Biomechanics</li><li>Nanomaterials</li><li>Robotics</li><li>Reading: Nocturnes by Kazuo Ishiguro</li></ul>
 <h2>Fun facts</h2><ul><li>I love doing henna to relax</li><li>When I was 2 years old, I told my mom I wanted to be a duck when I grew up</li></ul>
 <h2>Say hi</h2><p><a href="mailto:eshaanand35@gmail.com">eshaanand35@gmail.com</a> · <a href="https://github.com/eshaanand2" rel="noopener">GitHub</a> · San Diego, CA</p></div></div>`;
 /* panel */
+const fig=c=>typeof c=='string'?`<figure><div class="ph" role="img" aria-label="Placeholder image: ${c}">[REPLACE: image]</div><figcaption>${c}</figcaption></figure>`:`<figure><img src="${c.src}" alt="${c.alt||c.cap||''}" loading="lazy">${c.cap?`<figcaption>${c.cap}</figcaption>`:''}</figure>`;
 function panel(i){const p=P[i],n=P[(i+1)%P.length];
  $('#panel').innerHTML=`<h2 id="ph">${p.l.join(' ')}</h2><p>${p.s}</p><dl class="meta"><dt>Role</dt><dd>${p.role}</dd><dt>Timeline</dt><dd>${p.time}</dd><dt>Tools</dt><dd>${p.tools}</dd><dt>Status</dt><dd>${p.status}</dd></dl>
- <h3>The question</h3><p>${p.q}</p><h3>What I did</h3><p>${p.did}</p>${(p.imgs||[]).map(c=>`<figure><div class="ph" role="img" aria-label="Placeholder image: ${c}">[REPLACE: image]</div><figcaption>${c}</figcaption></figure>`).join('')}
- ${p.found?`<h3>What I found / what I’m testing</h3><p>${p.found}</p>`:''}${p.next?`<h3>What I’d do next</h3><p>${p.next}</p>`:''}
- <p><a href="#">GitHub repo</a> <span class="todo">[add link]</span> · <a href="#">Writeup / poster</a> <span class="todo">[add link]</span></p>
+ <h3>The question</h3><p>${p.q}</p><h3>What I did</h3><p>${p.did}</p>${(p.imgs||[]).map(fig).join('')}
+ ${p.found?`<h3>What I found</h3><p>${p.found}</p>`:''}${p.next?`<h3>Next</h3><p>${p.next}</p>`:''}
+ ${lk(p)?`<p>${lk(p)}</p>`:''}
  <div class="pn"><a class="pill" style="all:unset;cursor:pointer;color:var(--a1);font-weight:700" href="#map">← Back to map</a><a style="color:var(--a1);font-weight:700" href="#${n.id}">Next: ${n.l.join(' ')} →</a></div>`}
 /* zoom */
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,svg=$('#svg');let vb=[0,0,800,600],raf;
@@ -204,7 +212,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t)
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#panel').hidden)location.hash='map';
  if((e.key=='Enter'||e.key==' ')&&e.target.classList.contains('node')){e.preventDefault();location.hash=P[e.target.dataset.i].id}});
 $('#rbtn').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true');route()};
-$('#tbtn').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).getPropertyValue('--bg').trim()=='#021C5A';r.dataset.theme=d?'light':'dark'};
+$('#tbtn').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme=='light'?'dark':'light'};
 /* clock */
 const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'});
 (function c(){$('#clock').textContent='San Diego '+f.format(new Date());setTimeout(c,15000)})();
